@@ -1,7 +1,4 @@
-import { postAccount } from "../service/postAccount";
-import { getAccount } from "../service/getAccountApi";
-import { buildHeader } from "../createHtml/buildHeader";
-import { inicalization } from "../modal/phoneModal";
+import { currentAccount, authenticate } from "../../accounts.js";
 
 const closeButton = document.querySelector(".login-modal__close-button");
 const openButtonInPhone = document.querySelector(".phone__open-button");
@@ -13,15 +10,13 @@ const nameInput = document.querySelector("#name");
 const emailInput = document.querySelector("#email");
 const passwordInput = document.querySelector("#password");
 
-if (JSON.parse(localStorage.getItem("status")) === "no login") {
+if (!currentAccount()) {
     openButtonInDesktop.addEventListener("click", openModal);
     openButtonInPhone.addEventListener("click", openModal);
-} else{
-    return;
 }
 
 closeButton.addEventListener("click", closeModal);
-submitButton.addEventListener("click", submitInfo);
+submitButton.form.addEventListener("submit", submitInfo);
 modalTypeButtons.addEventListener("click", changeModalType)
 
 let modalType = "singup";
@@ -38,50 +33,30 @@ function changeModalType(event) {
     const element = event.target;
     const activeModalButton = document.querySelector(".active-modal");
 
-    if (element === activeModalButton) {
+    if (!element.matches(".login-modal__type-button") || element === activeModalButton) {
         return;
     } else if (element !== activeModalButton) {
         element.classList.add("active-modal");
         activeModalButton.classList.remove("active-modal");
         modalType = element.id;
-        submitButton.textContent = element.id;
+        submitButton.textContent = element.textContent;
     }
 }
 
-export function submitInfo(event) {
-
+async function submitInfo(event) {
     event.preventDefault();
-
-    if (modalType === "singup") {
-        const newAcount = {
-            name: `${nameInput.value}`,
-            email: `${emailInput.value}`,
-            avatar: "",
-            cards: [],
-            password: `${passwordInput.value}`,
-        };
-
-        postAccount(newAcount);
-        localStorage.setItem("account", JSON.stringify(newAcount));
-        localStorage.setItem("status", JSON.stringify("login"));
-        buildHeader(JSON.parse(localStorage.getItem("account")));
-        closeModal();
-
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    if (!name || !email || !passwordInput.value) {
+        alert("Enter your name, email and password.");
         return;
-    } else if (modalType === "singin") {
-        getAccount(nameInput.value, emailInput.value).then((data) => {
-            const account = data[0];
-
-            if (passwordInput.value === account.password) {
-                localStorage.setItem("account", JSON.stringify(account));
-                localStorage.setItem("status", JSON.stringify("login"));
-                buildHeader(JSON.parse(localStorage.getItem("account")));
-                closeModal();
-            } else {
-                return;
-            }
-        });
-    };
-};
-
-inicalization()
+    }
+    submitButton.disabled = true;
+    try {
+        await authenticate(name, email, passwordInput.value, modalType === "singup");
+        location.reload();
+    } catch (error) {
+        alert(error.message);
+        submitButton.disabled = false;
+    }
+}

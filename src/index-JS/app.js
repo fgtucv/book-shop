@@ -1,3 +1,4 @@
+import { currentAccount } from "../accounts.js";
 import { getCategoryApi } from "./service/getCategoryApi.js";
 import { createCetegoryList } from "./createHtml/createCetegoryList.js";
 import { createBookList } from "./createHtml/createBookList.js";
@@ -8,11 +9,8 @@ import { inicalization } from "./modal/phoneModal.js";
 
 const openButtonLoginInPhone = document.querySelector(".phone__open-button");
 
-if (JSON.parse(localStorage.getItem("status")) === "login") {
-    buildHeader(JSON.parse(localStorage.getItem("account")))
-} else {
-    localStorage.setItem("status", JSON.stringify("no login"))
-}
+const account = currentAccount();
+if (account) buildHeader(account);
 
 getCategory();
 

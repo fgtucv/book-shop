@@ -1,4 +1,4 @@
-import { updateAccount } from "../service/updateAccount";
+import { currentAccount, saveAccount } from "../../accounts.js";
 import { openModal } from "../modal/loginModal";
 
 const list = document.querySelector(".magazine");
@@ -52,7 +52,7 @@ function closeAddToShopingListModal() {
 }
 
 function addToShopingList() {
-    if (JSON.parse(localStorage.getItem("status")) === "login") {
+    if (currentAccount()) {
         const object = {
             id: cardId,
             imgUrl: cardImg,
@@ -64,13 +64,9 @@ function addToShopingList() {
             aplleBookBuyLink: aplleBook,
         }
 
-        let account = JSON.parse(localStorage.getItem("account"));
-        let array = account.cards;
-
-        array.push(object);
-
-        localStorage.setItem("account", JSON.stringify(account));
-        updateAccount(JSON.parse(localStorage.getItem("account")), JSON.parse(localStorage.getItem("account")).id);
+        const account = currentAccount();
+        account.cards.push(object);
+        saveAccount(account);
 
         backdrop.classList.add("is-hidden");
     } else {

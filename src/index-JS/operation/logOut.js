@@ -1,29 +1,18 @@
-const logOutButton = document.querySelector(".header__exit-button");
-const logOutButtonInPhone = document.querySelector(".phoneLogin__exit-button");
-const openAndCloseButton = document.querySelector(".header__account-button");
+import { signOut } from "../../accounts.js";
 
-if (JSON.parse(localStorage.getItem("status")) === "login") {
-    openAndCloseButton.addEventListener("click", howOrHideButton);
-} else {
-    return;
-}
+const exitButton = document.querySelector(".header__exit-button");
+document.querySelector(".header__account-button")?.addEventListener("click", () => {
+    exitButton.classList.toggle("is-hidden");
+});
 
-function howOrHideButton() {
-    if (logOutButton.classList.contains("is-hidden")) {
-        logOutButton.classList.remove("is-hidden")
-    } else if (!logOutButton.classList.contains("is-hidden")) {
-        logOutButton.classList.add("is-hidden")
+exitButton?.addEventListener("click", logOut);
+document.querySelector(".phoneLogin__exit-button")?.addEventListener("click", logOut);
+
+async function logOut() {
+    try {
+        await signOut();
+        location.replace("./index.html");
+    } catch (error) {
+        alert(error.message);
     }
-}
-
-if (JSON.parse(localStorage.getItem("status")) === "login") {
-    logOutButton.addEventListener("click", logOut);
-    logOutButtonInPhone.addEventListener("click", logOut);
-} else {
-    return;
-}
-
-function logOut() {
-    localStorage.clear();
-    location.reload();
 }

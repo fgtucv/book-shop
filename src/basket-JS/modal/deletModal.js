@@ -1,4 +1,4 @@
-import { updateShopingList } from "../service/updateShopingList";
+import { currentAccount, saveAccount } from "../../accounts.js";
 
 const sopingList = document.querySelector(".shoping-list__list");
 const bacdrop = document.querySelector(".deletModal-backdrop");
@@ -9,7 +9,7 @@ const title = document.querySelector(".deletModal__title");
 const text = document.querySelector(".deletModal__text");
 const name = document.querySelector(".deletModal__name");
 
-sopingList.addEventListener("click", openModal);
+sopingList?.addEventListener("click", openModal);
 closeButton.addEventListener("click", closeModal);
 deletButton.addEventListener("click", deletCard)
 
@@ -48,17 +48,10 @@ function closeModal() {
 }
 
 function deletCard() {
-    const account = JSON.parse(localStorage.getItem("account"));
-    const array = JSON.parse(localStorage.getItem("account")).cards;
-    const deletElementIndex = array.findIndex(card => card.id === cardId)
-
-    array.splice(deletElementIndex, 1);
-
-    account.cards = array;
-
-    localStorage.setItem("account", JSON.stringify(account));
-
-    updateShopingList(JSON.parse(localStorage.getItem("account")), JSON.parse(localStorage.getItem("account")).id);
-
-    closeModal();
+    const account = currentAccount();
+    const index = account.cards.findIndex(card => card.id === cardId);
+    if (index === -1) return;
+    account.cards.splice(index, 1);
+    saveAccount(account);
+    location.reload();
 }

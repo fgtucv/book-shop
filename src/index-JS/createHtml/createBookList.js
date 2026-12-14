@@ -1,6 +1,20 @@
 const booksList = document.querySelector(".magazine");
 
 export function createBookList(arr, category = false) {
+    if (!Array.isArray(arr)) {
+        booksList.innerHTML = '<li class="magazine__notice" role="status">Could not load books. Please try again later.</li>';
+        return;
+    }
+
+    if (!category && arr.length === 0) {
+        booksList.innerHTML = `
+            <li class="magazine__notice" role="status">
+                <strong>No books in this category yet.</strong>
+                Try another category or browse all books.
+            </li>`;
+        return;
+    }
+
     let html = "";
 
     if (category === false) {

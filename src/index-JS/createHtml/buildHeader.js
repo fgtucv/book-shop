@@ -46,7 +46,7 @@ export function buildHeader(object) {
                         <path d="M0.303 30.778c0-2.986 1.186-5.85 3.298-7.961s4.975-3.298 7.962-3.298c2.986 0 5.85 1.186 7.962 3.298s3.298 4.975 3.298 7.961h-22.519zM11.563 18.111c-4.666 0-8.444-3.779-8.444-8.444s3.779-8.444 8.444-8.444c4.666 0 8.444 3.779 8.444 8.444s-3.779 8.444-8.444 8.444z"></path>
                     </svg>
                 </div>
-                <span class="header__account-name">${object.name}</span>
+                <span class="header__account-name"></span>
                 <button type="button" class="header__account-button">
                     <svg class="header__account-icon" viewBox="0 0 28 32">
                         <path d="M5.9 11.609h16.513l-7.423 8.391c-0.221 0.25-0.521 0.39-0.834 0.39s-0.613-0.14-0.834-0.39l-7.422-8.391z"></path>
@@ -62,4 +62,5 @@ export function buildHeader(object) {
         </div>`
 
     header.innerHTML = html;
+    header.querySelector(".header__account-name").textContent = object.name;
 };

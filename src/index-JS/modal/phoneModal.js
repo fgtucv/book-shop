@@ -1,3 +1,4 @@
+import { currentAccount } from "../../accounts.js";
 const noLoginbacdrop = document.querySelector(".phone-bacdrop");
 const loginbacdrop = document.querySelector(".phoneLogin-bacdrop");
 const name = document.querySelector(".phoneLogin__account-name");
@@ -16,11 +17,11 @@ export const inicalization = function () {
 }
 
 function openModal() {
-    if (JSON.parse(localStorage.getItem("status")) === "no login") {
+    if (!currentAccount()) {
         noLoginbacdrop.classList.remove("is-hidden");
-    } else if (JSON.parse(localStorage.getItem("status")) === "login") {
+    } else if (currentAccount()) {
         loginbacdrop.classList.remove("is-hidden");
-        name.textContent = JSON.parse(localStorage.getItem("account")).name;
+        name.textContent = currentAccount().name;
     }
 
     openButton.style.display = "none";
@@ -28,9 +29,9 @@ function openModal() {
 }
 
 export function closeModal() {
-    if (JSON.parse(localStorage.getItem("status")) === "no login") {
+    if (!currentAccount()) {
         noLoginbacdrop.classList.add("is-hidden");
-    } else if (JSON.parse(localStorage.getItem("status")) === "login") {
+    } else if (currentAccount()) {
         loginbacdrop.classList.add("is-hidden");
     }
     openButton.style.display = "flex";
