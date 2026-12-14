@@ -43,7 +43,7 @@ function changeModalType(event) {
     }
 }
 
-async function submitInfo(event) {
+function submitInfo(event) {
     event.preventDefault();
     const name = nameInput.value.trim();
     const email = emailInput.value.trim();
@@ -51,12 +51,10 @@ async function submitInfo(event) {
         alert("Enter your name, email and password.");
         return;
     }
-    submitButton.disabled = true;
     try {
-        await authenticate(name, email, passwordInput.value, modalType === "singup");
+        authenticate(name, email, passwordInput.value, modalType === "singup");
         location.reload();
     } catch (error) {
         alert(error.message);
-        submitButton.disabled = false;
     }
 }

@@ -8,9 +8,9 @@ document.querySelector(".header__account-button")?.addEventListener("click", () 
 exitButton?.addEventListener("click", logOut);
 document.querySelector(".phoneLogin__exit-button")?.addEventListener("click", logOut);
 
-async function logOut() {
+function logOut() {
     try {
-        await signOut();
+        signOut();
         location.replace("./index.html");
     } catch (error) {
         alert(error.message);

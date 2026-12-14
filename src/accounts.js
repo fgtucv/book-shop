@@ -1,60 +1,41 @@
-const sessionKey = "book-shop:session";
-const profileKey = email => "book-shop:profile:" + email.trim().toLowerCase();
+function getAccounts() {
+    return JSON.parse(localStorage.getItem("book-shop:accounts") || "[]");
+}
 
 export function currentAccount() {
-    const key = localStorage.getItem(sessionKey);
-    if (key) return JSON.parse(localStorage.getItem(key));
-
-    // Older versions cached the signed-in profile under "account".
-    if (localStorage.getItem("status") === '"login"') {
-        return JSON.parse(localStorage.getItem("account"));
-    }
-    return null;
-}
-
-async function passwordHash(password, salt) {
-    const bytes = new TextEncoder();
-    const key = await crypto.subtle.importKey("raw", bytes.encode(password), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits({
-        name: "PBKDF2", hash: "SHA-256", salt: bytes.encode(salt), iterations: 600000
-    }, key, 256);
-    return btoa(String.fromCharCode(...new Uint8Array(bits)));
-}
-
-async function createProfile(name, email, password, cards = []) {
-    const key = profileKey(email);
-    const salt = crypto.randomUUID();
-    const hash = await passwordHash(password, salt);
-    if (localStorage.getItem(key)) throw new Error("This email is already registered.");
-    localStorage.setItem(key, JSON.stringify({ name, email, cards, salt, hash }));
-}
-
-export async function authenticate(name, email, password, register) {
-    const key = profileKey(email);
-    if (register) {
-        await createProfile(name, email, password);
-    } else {
-        const profile = JSON.parse(localStorage.getItem(key));
-        if (!profile || profile.name !== name || profile.hash !== await passwordHash(password, profile.salt)) {
-            throw new Error("Incorrect name, email or password.");
-        }
-    }
-    localStorage.setItem(sessionKey, key);
+    return getAccounts().find(account => account.active);
 }
 
 export function saveAccount(account) {
-    const key = localStorage.getItem(sessionKey) || "account";
-    localStorage.setItem(key, JSON.stringify(account));
+    const accounts = getAccounts().filter(item => item.email !== account.email);
+    if (account.active) accounts.forEach(item => item.active = false);
+    accounts.push(account);
+    localStorage.setItem("book-shop:accounts", JSON.stringify(accounts));
 }
 
-export async function signOut() {
-    if (!localStorage.getItem(sessionKey)) {
-        const legacy = currentAccount();
-        if (legacy?.email && legacy.password) {
-            await createProfile(legacy.name, legacy.email, legacy.password, legacy.cards);
+export function authenticate(name, email, password, register) {
+    email = email.toLowerCase();
+    const account = getAccounts().find(item => item.email === email);
+
+    if (register) {
+        if (account) throw new Error("This email is already registered.");
+
+        // Keep the old shopping list when registering again on this browser.
+        const oldProfile = JSON.parse(localStorage.getItem("book-shop:profile:" + email));
+        saveAccount({ name, email, password, cards: oldProfile?.cards || [], active: true });
+    } else {
+        if (!account || account.name !== name || account.password !== password) {
+            throw new Error("Incorrect name, email or password.");
         }
-        localStorage.removeItem("account");
-        localStorage.removeItem("status");
+        account.active = true;
+        saveAccount(account);
     }
-    localStorage.removeItem(sessionKey);
+}
+
+export function signOut() {
+    const account = currentAccount();
+    if (account) {
+        account.active = false;
+        saveAccount(account);
+    }
 }
