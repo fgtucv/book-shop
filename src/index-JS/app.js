@@ -1,8 +1,7 @@
 import { currentAccount } from "../accounts.js";
 import { getCategoryApi } from "./service/getCategoryApi.js";
 import { createCetegoryList } from "./createHtml/createCetegoryList.js";
-import { createBookList } from "./createHtml/createBookList.js";
-import { getBookApi } from "./service/getBookapi.js";
+import { showCategory } from "./operation/changeCtagory.js";
 import { closeModal } from "./modal/phoneModal.js";
 import { buildHeader } from "./createHtml/buildHeader.js";
 import { inicalization } from "./modal/phoneModal.js";
@@ -12,17 +11,11 @@ const openButtonLoginInPhone = document.querySelector(".phone__open-button");
 const account = currentAccount();
 if (account) buildHeader(account);
 
-getCategory();
-
-function getCategory() {
-    getCategoryApi().then((data) => {
-        createCetegoryList(data)
-    });
-};
-
-getBookApi('https://books-backend.p.goit.global/books/top-books').then((data) => {
-    createBookList(data, true);
+getCategoryApi().then(data => {
+    if (Array.isArray(data)) createCetegoryList(data);
 });
+
+showCategory("All categories");
 
 openButtonLoginInPhone.addEventListener("click", () => {
     closeModal()

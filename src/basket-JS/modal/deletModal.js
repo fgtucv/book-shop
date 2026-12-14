@@ -16,17 +16,9 @@ deletButton.addEventListener("click", deletCard)
 let cardId;
 
 function openModal(event) {
-    const element = event.target;
-
-    let parentElement;
-
-    if (element.parentNode.parentNode.parentNode.classList.contains("shoping-list__item")) {
-        parentElement = element.parentNode.parentNode.parentNode;
-    } else if (element.parentNode.parentNode.classList.contains("shoping-list__item")) {
-        parentElement = element.parentNode.parentNode;
-    } else if (element.parentNode.classList.contains("shoping-list__item")) {
-        parentElement = element.parentNode;
-    }
+    const button = event.target.closest(".shoping-list__delet-button");
+    if (!button) return;
+    const parentElement = button.closest(".shoping-list__item");
 
     img.src = parentElement.getAttribute("data-img");
     title.textContent = parentElement.getAttribute("data-title");
@@ -35,12 +27,7 @@ function openModal(event) {
 
     cardId = parentElement.getAttribute("data-id");
 
-    if (element.classList.contains("shoping-list__delet-button") || element.parentNode.classList.contains("shoping-list__delet-button") || element.parentNode.parentNode.classList.contains("shoping-list__delet-button")) {
-
-        bacdrop.classList.remove("is-hidden");
-    } else {
-        return;
-    }
+    bacdrop.classList.remove("is-hidden");
 }
 
 function closeModal() {

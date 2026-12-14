@@ -40,4 +40,5 @@ export function buildShopingList(array) {
     }).join("");
 
     sopingList.innerHTML = html;
+    sopingList.querySelectorAll('a[href=""]').forEach(link => link.remove());
 };

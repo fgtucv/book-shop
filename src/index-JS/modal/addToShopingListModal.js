@@ -1,5 +1,5 @@
 import { currentAccount, saveAccount } from "../../accounts.js";
-import { openModal } from "../modal/loginModal";
+import { openModal } from "./loginModal.js";
 
 const list = document.querySelector(".magazine");
 const backdrop = document.querySelector(".addModal-backdrop");
@@ -43,6 +43,9 @@ function openAddToShopingListModal(event) {
         amazon = element.getAttribute("data-amazon");
         aplleBook = element.getAttribute("data-aplle");
 
+        const added = currentAccount()?.cards.some(card => card.id === cardId);
+        submitButton.disabled = Boolean(added);
+        submitButton.textContent = added ? "Already in shopping list" : "Add to shopping list";
         backdrop.classList.remove("is-hidden");
     }
 }
@@ -52,7 +55,8 @@ function closeAddToShopingListModal() {
 }
 
 function addToShopingList() {
-    if (currentAccount()) {
+    const account = currentAccount();
+    if (account) {
         const object = {
             id: cardId,
             imgUrl: cardImg,
@@ -64,9 +68,10 @@ function addToShopingList() {
             aplleBookBuyLink: aplleBook,
         }
 
-        const account = currentAccount();
-        account.cards.push(object);
-        saveAccount(account);
+        if (!account.cards.some(card => card.id === cardId)) {
+            account.cards.push(object);
+            saveAccount(account);
+        }
 
         backdrop.classList.add("is-hidden");
     } else {

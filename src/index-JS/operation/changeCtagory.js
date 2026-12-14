@@ -1,39 +1,29 @@
-import { getBookApi } from "../service/getBookapi";
-import { createBookList } from "../createHtml/createBookList";
+import { getBookApi } from "../service/getBookapi.js";
+import { createBookList } from "../createHtml/createBookList.js";
 
 const categoryList = document.querySelector(".category__list");
 const categoryTitle = document.querySelector(".shop_title");
-const booksList = document.querySelector(".magazine__book-list");
+let lastRequest = 0;
 
-categoryList.addEventListener("click", changeCategory)
+categoryList.addEventListener("click", event => {
+    const item = event.target.closest(".category__span");
+    if (item) showCategory(item.textContent.trim());
+});
 
-function changeCategory(event) {
-    const element = event.target
+export async function showCategory(name) {
+    const request = ++lastRequest;
+    const all = name === "All categories";
+    categoryList.querySelectorAll(".category__span").forEach(item => {
+        item.classList.toggle("active", item.textContent.trim() === name);
+    });
 
-    if (element.classList.contains("active")) {
-        return;
-    } else if (element.parentNode.classList.contains("category__item") === false) {
-        return;
-    }else if (element.textContent === "All categories") {
-        const activeCategory = document.querySelector(".active");
-        activeCategory.classList.remove("active");
-        element.classList.add("active");
-        categoryTitle.innerHTML = "Best Sellers <span class='shop_title-purpure'>magazine</span>";
+    const words = (all ? "Best Sellers magazine" : name).split(" ");
+    const accent = document.createElement("span");
+    accent.className = "shop_title-purpure";
+    accent.textContent = words.pop();
+    categoryTitle.replaceChildren(words.join(" ") + " ", accent);
 
-        getBookApi('https://books-backend.p.goit.global/books/top-books').then((data) => {
-            createBookList(data, true);
-        });
-    } else {
-        const activeCategory = document.querySelector(".active");
-        activeCategory.classList.remove("active");
-        element.classList.add("active");
-        const text = element.textContent.split(" ");
-        categoryTitle.innerHTML = `${text.slice(0, -1).join(" ")} <span class="shop_title-purpure">${text.at(-1)}</span>`;
-
-        getBookApi(`https://books-backend.p.goit.global/books/category?category=${element.textContent}`).then((data) => {
-            createBookList(data);
-        });
-    }
-
-
+    const path = all ? "top-books" : "category?category=" + encodeURIComponent(name);
+    const data = await getBookApi("https://books-backend.p.goit.global/books/" + path);
+    if (request === lastRequest) createBookList(data, all);
 }
